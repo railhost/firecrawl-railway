@@ -1,0 +1,185 @@
+{
+  "name": "Firecrawl | Self-Hosted Web Scraper API (Apify Alternative)",
+  "description": "Self-hosted Firecrawl: scrape and crawl sites into LLM-ready markdown. Locked by a generated API key, tested daily updates.",
+  "category": "AI/ML",
+  "services": {
+    "c2a5699d-1a42-42f7-8488-42cd57e3cd74": {
+      "name": "Firecrawl",
+      "source": {
+        "repo": "railhost/firecrawl-railway",
+        "branch": "main"
+      },
+      "deploy": {
+        "healthcheckPath": "/health/liveness"
+      },
+      "variables": {
+        "FIRECRAWL_API_KEY": {
+          "defaultValue": "fc-${{secret(32, \"abcdef0123456789\")}}",
+          "description": "Your API key. Send it as 'Authorization: Bearer <key>'; SDKs take it as apiKey. Requests without it get 401.",
+          "isOptional": false
+        },
+        "BULL_AUTH_KEY": {
+          "defaultValue": "${{secret(32)}}",
+          "description": "Opens the job queue dashboard at /admin/<key>/queues.",
+          "isOptional": false
+        },
+        "OPENAI_API_KEY": {
+          "defaultValue": "",
+          "description": "Optional. Turns on JSON extraction, summaries and /extract. You pay OpenAI for use.",
+          "isOptional": true
+        },
+        "NUQ_DATABASE_URL": {
+          "defaultValue": "${{Postgres.DATABASE_URL}}",
+          "description": "Job queue database.",
+          "isOptional": false
+        },
+        "NUQ_DATABASE_URL_LISTEN": {
+          "defaultValue": "${{Postgres.DATABASE_URL}}",
+          "description": "Job queue database, for change notifications.",
+          "isOptional": false
+        },
+        "REDIS_URL": {
+          "defaultValue": "${{Redis.REDIS_URL}}",
+          "description": "Redis for crawl state and job queues.",
+          "isOptional": false
+        },
+        "REDIS_RATE_LIMIT_URL": {
+          "defaultValue": "${{Redis.REDIS_URL}}",
+          "description": "Redis for rate limits.",
+          "isOptional": false
+        },
+        "NUQ_RABBITMQ_URL": {
+          "defaultValue": "${{RabbitMQ.RABBITMQ_URL}}",
+          "description": "RabbitMQ for extract jobs.",
+          "isOptional": false
+        },
+        "PLAYWRIGHT_MICROSERVICE_URL": {
+          "defaultValue": "http://${{Playwright.RAILWAY_PRIVATE_DOMAIN}}:3000/scrape",
+          "description": "Headless browser service on the private network.",
+          "isOptional": false
+        }
+      },
+      "networking": {
+        "serviceDomains": {
+          "<hasDomain>:8080": {
+            "port": 8080
+          }
+        }
+      }
+    },
+    "ed708900-299b-4eca-8e73-7cc3b6c35e3a": {
+      "name": "Playwright",
+      "source": {
+        "repo": "railhost/firecrawl-railway",
+        "branch": "main",
+        "rootDirectory": "playwright"
+      },
+      "variables": {}
+    },
+    "7f7eb453-35f1-4232-964c-5538a71768e7": {
+      "name": "Postgres",
+      "icon": "https://devicons.railway.app/i/postgresql.svg",
+      "source": {
+        "repo": "railhost/firecrawl-railway",
+        "branch": "main",
+        "rootDirectory": "postgres"
+      },
+      "deploy": {
+        "requiredMountPath": "/var/lib/postgresql/data"
+      },
+      "variables": {
+        "POSTGRES_PASSWORD": {
+          "defaultValue": "${{ secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ\") }}",
+          "description": "Password to connect to DB",
+          "isOptional": false
+        },
+        "DATABASE_URL": {
+          "defaultValue": "postgresql://postgres:${{POSTGRES_PASSWORD}}@${{RAILWAY_PRIVATE_DOMAIN}}:5432/postgres",
+          "description": "URL to connect to Postgres database.",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "60",
+          "description": "Allow Postgres to cleanly shut down",
+          "isOptional": false
+        }
+      },
+      "volumeMounts": {
+        "7f7eb453-35f1-4232-964c-5538a71768e7": {
+          "mountPath": "/var/lib/postgresql/data"
+        }
+      }
+    },
+    "31a694b5-50ab-4d1e-b47c-af2a1f71981c": {
+      "name": "Redis",
+      "icon": "https://cdn.sanity.io/images/sy1jschh/production/0ce0bfdcfbdbf69662b1116671f97c2dd788b655-157x157.svg",
+      "source": {
+        "image": "redis:8.2"
+      },
+      "deploy": {
+        "startCommand": "/bin/sh -c \"rm -rf $RAILWAY_VOLUME_MOUNT_PATH/lost+found/ && exec docker-entrypoint.sh redis-server --requirepass $REDIS_PASSWORD --save 60 1 --dir $RAILWAY_VOLUME_MOUNT_PATH\""
+      },
+      "variables": {
+        "REDISHOST": {
+          "defaultValue": "${{RAILWAY_PRIVATE_DOMAIN}}",
+          "description": "Private network hostname of the Redis service, only resolvable from services in the same environment",
+          "isOptional": false
+        },
+        "REDISPORT": {
+          "defaultValue": "6379",
+          "description": "Port that Redis listens on",
+          "isOptional": false
+        },
+        "REDISUSER": {
+          "defaultValue": "default",
+          "description": "Username for authenticating with Redis",
+          "isOptional": false
+        },
+        "REDIS_URL": {
+          "defaultValue": "redis://${{ REDISUSER }}:${{ REDIS_PASSWORD }}@${{ REDISHOST }}:${{ REDISPORT }}",
+          "description": "Connection string for connecting to Redis using the private network",
+          "isOptional": false
+        },
+        "REDISPASSWORD": {
+          "defaultValue": "${{REDIS_PASSWORD}}",
+          "description": "Alias of REDIS_PASSWORD for clients that expect the unseparated name",
+          "isOptional": false
+        },
+        "REDIS_PASSWORD": {
+          "defaultValue": "${{ secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ\") }}",
+          "description": "Randomly generated password for authenticating with Redis",
+          "isOptional": false
+        }
+      },
+      "volumeMounts": {
+        "31a694b5-50ab-4d1e-b47c-af2a1f71981c": {
+          "mountPath": "/data"
+        }
+      }
+    },
+    "fffa2d2e-1174-4ef8-b450-fc5e3b0679cb": {
+      "name": "RabbitMQ",
+      "icon": "https://www.vectorlogo.zone/logos/rabbitmq/rabbitmq-icon.svg",
+      "source": {
+        "image": "rabbitmq:4.2"
+      },
+      "variables": {
+        "RABBITMQ_DEFAULT_USER": {
+          "defaultValue": "${{secret(16, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ\")}}",
+          "description": "RabbitMQ user",
+          "isOptional": false
+        },
+        "RABBITMQ_DEFAULT_PASS": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "RabbitMQ password",
+          "isOptional": false
+        },
+        "RABBITMQ_URL": {
+          "defaultValue": "amqp://${{RABBITMQ_DEFAULT_USER}}:${{RABBITMQ_DEFAULT_PASS}}@${{RAILWAY_PRIVATE_DOMAIN}}:5672",
+          "description": "Connection string on the private network",
+          "isOptional": false
+        }
+      }
+    }
+  }
+}

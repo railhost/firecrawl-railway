@@ -1,0 +1,67 @@
+# Local copy of the Railway setup: Firecrawl, Playwright, NuQ Postgres, Redis
+# and RabbitMQ. Used by scripts/smoke-test.sh. The values below are for local
+# testing only; the smoke test passes fresh keys in.
+name: firecrawl-smoke
+
+services:
+  postgres:
+    build: ./postgres
+    image: firecrawl-smoke-postgres:latest
+    environment:
+      POSTGRES_PASSWORD: smoke-postgres-password
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "postgres"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  redis:
+    image: redis:8.2
+    command: ["redis-server", "--requirepass", "smoke-redis-password", "--save", "60", "1", "--dir", "/data"]
+    volumes:
+      - redis:/data
+
+  rabbitmq:
+    image: rabbitmq:4.2
+    environment:
+      RABBITMQ_DEFAULT_USER: smoke
+      RABBITMQ_DEFAULT_PASS: smoke-rabbitmq-password
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_running"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+
+  playwright:
+    build: ./playwright
+    image: firecrawl-smoke-playwright:latest
+
+  firecrawl:
+    build: .
+    image: firecrawl-smoke:latest
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      playwright:
+        condition: service_started
+    ports:
+      - "${SMOKE_PORT:-39300}:8080"
+    environment:
+      FIRECRAWL_API_KEY: ${SMOKE_API_KEY:-fc-smoke-api-key-0000000000000000}
+      BULL_AUTH_KEY: ${SMOKE_BULL_KEY:-smoke-bull-key}
+      NUQ_DATABASE_URL: postgresql://postgres:smoke-postgres-password@postgres:5432/postgres
+      NUQ_DATABASE_URL_LISTEN: postgresql://postgres:smoke-postgres-password@postgres:5432/postgres
+      REDIS_URL: redis://default:smoke-redis-password@redis:6379
+      REDIS_RATE_LIMIT_URL: redis://default:smoke-redis-password@redis:6379
+      NUQ_RABBITMQ_URL: amqp://smoke:smoke-rabbitmq-password@rabbitmq:5672
+      PLAYWRIGHT_MICROSERVICE_URL: http://playwright:3000/scrape
+
+volumes:
+  postgres:
+  redis:

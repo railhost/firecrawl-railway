@@ -1,0 +1,7 @@
+.git
+.github
+*.md
+scripts
+docker-compose.yml
+playwright
+postgres
