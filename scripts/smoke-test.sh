@@ -25,6 +25,7 @@ trap cleanup EXIT
 
 fail() {
   echo "FAIL: $*" >&2
+  [ -s "$WORK/body" ] && echo "Last response: $(head -c 600 "$WORK/body")" >&2
   compose logs --tail 80 firecrawl playwright >&2 || true
   exit 1
 }
