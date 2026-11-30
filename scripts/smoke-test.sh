@@ -42,6 +42,8 @@ api() {
 }
 # Usage: json <python expression on d>. Reads $WORK/body.
 json() { python3 -I -c "import json,sys; d=json.load(open(sys.argv[1])); print($1)" "$WORK/body"; }
+# Usage: json_has <python expression on d> <text>. Not a pipe: grep -q would cut python off.
+json_has() { json "$1" >"$WORK/value" 2>/dev/null && grep -qF "$2" "$WORK/value"; }
 
 start() {
   compose up -d >/dev/null 2>&1 || { compose logs --tail 60 >&2; fail "containers did not start"; }
@@ -97,12 +99,12 @@ body="{\"url\":\"$TARGET\"}"
 
 echo "== scrape"
 scrape "{\"url\":\"$TARGET\",\"formats\":[\"markdown\"]}" || fail "scrape with the key failed"
-json "d['data']['markdown']" | grep -q 'Example Domain' || fail "scrape returned no markdown"
+json_has "d['data']['markdown']" 'Example Domain' || fail "scrape returned no markdown"
 
 echo "== scrape with the browser"
 scrape "{\"url\":\"$TARGET\",\"formats\":[\"markdown\"],\"actions\":[{\"type\":\"wait\",\"milliseconds\":500}]}" \
   || fail "scrape with browser actions failed"
-json "d['data']['markdown']" | grep -q 'Example Domain' || fail "browser scrape returned no markdown"
+json_has "d['data']['markdown']" 'Example Domain' || fail "browser scrape returned no markdown"
 
 echo "== crawl"
 [ "$(api POST /v2/crawl "{\"url\":\"$TARGET\",\"limit\":1}")" = 200 ] || fail "crawl did not start: $(head -c 400 "$WORK/body")"
@@ -113,7 +115,7 @@ for _ in $(seq 1 90); do
   sleep 2
 done
 [ "$(json "d.get('status')")" = completed ] || fail "crawl did not finish: $(head -c 400 "$WORK/body")"
-json "d['data'][0]['markdown']" | grep -q 'Example Domain' || fail "crawl returned no page"
+json_has "d['data'][0]['markdown']" 'Example Domain' || fail "crawl returned no page"
 
 echo "== queue cleanup jobs exist"
 jobs="$(compose exec -T postgres psql -U postgres -d postgres -tAc 'select count(*) from cron.job')"
@@ -130,7 +132,7 @@ for _ in $(seq 1 20); do
 done
 [ "$code" = 200 ] || fail "crawl status failed after restart (HTTP $code)"
 [ "$(json "d.get('status')")" = completed ] || fail "the crawl is not completed after restart"
-json "d['data'][0]['markdown']" | grep -q 'Example Domain' || fail "the crawl lost its page after restart"
+json_has "d['data'][0]['markdown']" 'Example Domain' || fail "the crawl lost its page after restart"
 [ "$(status -X POST -H 'content-type: application/json' -d "$body" /v2/scrape)" = 401 ] \
   || fail "the API is open after restart"
 
