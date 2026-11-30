@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds the images, starts the stack from docker-compose.yml and checks what a
 # template user depends on: the API is locked without the key, the key works,
-# scraping works with plain fetch and with the Playwright browser, a crawl
+# a scrape works and goes through the Playwright service, a crawl
 # finishes, the queue database has its cleanup jobs, and a finished crawl
 # survives a restart. Used locally and by CI. Needs docker, curl, python3 and openssl.
 set -euo pipefail
@@ -102,10 +102,11 @@ echo "== scrape"
 scrape "{\"url\":\"$TARGET\",\"formats\":[\"markdown\"]}" || fail "scrape with the key failed"
 json_has "d['data']['markdown']" 'documentation examples' || fail "scrape returned no markdown"
 
-echo "== scrape with the browser"
-scrape "{\"url\":\"$TARGET\",\"formats\":[\"markdown\"],\"actions\":[{\"type\":\"wait\",\"milliseconds\":500}]}" \
-  || fail "scrape with browser actions failed"
-json_has "d['data']['markdown']" 'documentation examples' || fail "browser scrape returned no markdown"
+echo "== the scrape went through the browser"
+# Self-hosted Firecrawl prefers Playwright when it is configured.
+compose logs playwright >"$WORK/playwright.log" 2>&1
+grep -qF "Navigating to $TARGET" "$WORK/playwright.log" || fail "the Playwright service never loaded $TARGET"
+grep -qF "Scrape successful" "$WORK/playwright.log" || fail "the Playwright service did not finish the scrape"
 
 echo "== crawl"
 [ "$(api POST /v2/crawl "{\"url\":\"$TARGET\",\"limit\":1}")" = 200 ] || fail "crawl did not start: $(head -c 400 "$WORK/body")"

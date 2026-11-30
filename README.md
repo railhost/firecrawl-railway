@@ -67,7 +67,7 @@ Firecrawl's API runs on `localhost` inside the container. `gate.mjs` listens on 
 
 ## Limits
 
-- Self-hosted Firecrawl has no access to Fire-engine, Firecrawl's paid service for getting past bot blocking. Sites that block scrapers may fail; a proxy helps.
+- Self-hosted Firecrawl has no access to Fire-engine, Firecrawl's paid service for getting past bot blocking. Sites that block scrapers may fail; a proxy helps. Page actions (click, scroll, wait) also need Fire-engine and return an error here.
 - Firecrawl blocks requests to private addresses, so it can't scrape other services on your Railway network.
 - The queue schema (`nuq.sql`) is applied once, when the Postgres volume is new. Upstream works the same way.
 
@@ -79,7 +79,7 @@ When a bump lands, Railway shows an **update available** notice in your project.
 
 ## Local testing
 
-`scripts/smoke-test.sh` builds the images and starts the stack from `docker-compose.yml`. It checks that the API refuses requests without the key or with a wrong one, that scraping works with and without the browser, that a crawl finishes, that the queue database has its cleanup jobs, and that a finished crawl survives a restart.
+`scripts/smoke-test.sh` builds the images and starts the stack from `docker-compose.yml`. It checks that the API refuses requests without the key or with a wrong one, that a scrape works and goes through the Playwright browser, that a crawl finishes, that the queue database has its cleanup jobs, and that a finished crawl survives a restart.
 
 ## License
 
