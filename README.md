@@ -2,7 +2,7 @@
 
 Run [Firecrawl](https://github.com/firecrawl/firecrawl), the open-source web scraper API, on Railway: an Apify and Scrapy alternative that turns any website into clean markdown for LLMs. Scrape a page, crawl a site or map its links through the same API and SDKs as Firecrawl's cloud, with no per-page credits.
 
-[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/8de74W?utm_medium=integration&utm_source=template&utm_campaign=firecrawl)
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/iOKUbT?utm_medium=integration&utm_source=template&utm_campaign=firecrawl)
 
 ## What you get
 
