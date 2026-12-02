@@ -2,6 +2,7 @@
   "name": "Firecrawl | Self-Hosted Web Scraper API (Apify Alternative)",
   "description": "Self-hosted web scraper API: crawl sites to LLM-ready markdown. Key-locked",
   "category": "AI/ML",
+  "icon": "https://raw.githubusercontent.com/firecrawl/firecrawl/6e271214211ef7a9f248f64326ee169475955d79/img/firecrawl_logo.png",
   "services": {
     "c2a5699d-1a42-42f7-8488-42cd57e3cd74": {
       "name": "Firecrawl",
