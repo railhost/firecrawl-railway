@@ -1,6 +1,6 @@
 {
   "name": "Firecrawl | Self-Hosted Web Scraper API (Apify Alternative)",
-  "description": "Self-hosted Firecrawl: scrape and crawl sites into LLM-ready markdown. Locked by a generated API key, tested daily updates.",
+  "description": "Self-hosted web scraper API: crawl sites to LLM-ready markdown. Key-locked",
   "category": "AI/ML",
   "services": {
     "c2a5699d-1a42-42f7-8488-42cd57e3cd74": {
