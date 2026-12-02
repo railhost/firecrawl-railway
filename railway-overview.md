@@ -2,6 +2,8 @@
 
 Firecrawl is an open-source web scraper and crawler API that turns any website into clean markdown or structured data for LLMs and AI agents. Scrape a page, crawl a whole site or map its links through the same API and SDKs as Firecrawl's cloud. It is a self-hosted alternative to Apify and Scrapy, with no per-page credits.
 
+![What Firecrawl does: scrape, crawl, map and extract to LLM-ready markdown](https://raw.githubusercontent.com/firecrawl/firecrawl/6e271214211ef7a9f248f64326ee169475955d79/img/open-source-cloud.png)
+
 ## About Hosting Firecrawl
 
 This template runs Firecrawl's official API image with everything it needs: a Playwright browser service for pages that need JavaScript, Postgres for the job queue, Redis and RabbitMQ. Only the API has a public domain.
