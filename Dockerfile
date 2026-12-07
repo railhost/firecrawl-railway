@@ -5,7 +5,7 @@
 # playwright/Dockerfile and postgres/Dockerfile pin the same upstream commit as
 # FIRECRAWL_SHA. The image records its commit in FIRECRAWL_BUILD_SHA, and the
 # smoke test fails if the two drift apart. scripts/update-versions.sh bumps all three.
-ARG FIRECRAWL_VERSION=2.11.900
+ARG FIRECRAWL_VERSION=2.11.901
 FROM ghcr.io/firecrawl/firecrawl:${FIRECRAWL_VERSION}
 
 ARG FIRECRAWL_VERSION
