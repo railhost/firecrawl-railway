@@ -6,7 +6,7 @@
 # image (see ../Dockerfile).
 FROM postgres:17-trixie
 
-ARG FIRECRAWL_SHA=3f2a2b64f582cdd7c313852d9594f13194ffe2de
+ARG FIRECRAWL_SHA=e55c594a0ccde0c4d2a3713366f3031a25dcf402
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends "postgresql-${PG_MAJOR}-cron" \
