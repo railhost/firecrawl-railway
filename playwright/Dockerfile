@@ -4,7 +4,7 @@
 # It has no public domain; the API reaches it over Railway's private network.
 FROM node:22-bookworm-slim
 
-ARG FIRECRAWL_SHA=e55c594a0ccde0c4d2a3713366f3031a25dcf402
+ARG FIRECRAWL_SHA=654609888d89047e290bb1f615f035f7bbfeecbc
 
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
     && rm -rf /var/lib/apt/lists/*
